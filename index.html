@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Olympus Rune Duel — Mobile</title>
+
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a33;
+      --panel2:#0f1730;
+      --text:#eaf0ff;
+      --muted:#a9b6e6;
+      --good:#44ffb2;
+      --bad:#ff5c7a;
+      --warn:#ffd66b;
+      --accent:#7aa7ff;
+      --shadow: 0 18px 40px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --safeB: env(safe-area-inset-bottom, 0px);
+      --safeT: env(safe-area-inset-top, 0px);
+    }
+    *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 800px at 20% 15%, rgba(122,167,255,.18), transparent 55%),
+        radial-gradient(900px 600px at 80% 25%, rgba(255,214,107,.12), transparent 55%),
+        radial-gradient(900px 700px at 50% 100%, rgba(68,255,178,.10), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    /* Mobile-first: single column */
+    .app{
+      max-width: 720px;
+      margin: 0 auto;
+      padding: calc(10px + var(--safeT)) 12px calc(90px + var(--safeB));
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hdr{
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(255,255,255,.03);
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      flex-wrap:wrap;
+    }
+    .title{
+      font-weight:800;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:15px;
+    }
+    .sig{
+      width:34px;height:34px;border-radius:12px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.14), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.09);
+      display:grid; place-items:center;
+      box-shadow: 0 0 0 6px rgba(122,167,255,.08);
+    }
+    .subtle{color:var(--muted); font-size:12px}
+    .body{padding:14px}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:5px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      font-size:12px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .timer{
+      font-family:var(--mono);
+      font-size:13px;
+      padding:7px 10px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+    }
+    .smallbtn{
+      cursor:pointer;
+      padding:10px 12px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      font-size:13px;
+    }
+    .smallbtn:active{transform: scale(.98)}
+
+    .stat{
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius2);
+      padding:12px;
+    }
+    .stat h3{
+      margin:0 0 8px 0;
+      font-size:13px;
+      color:var(--muted);
+      font-weight:800;
+      letter-spacing:.2px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .bar{
+      height:12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.08);
+    }
+    .fill{height:100%; width:50%}
+    .meta{
+      margin-top:8px;
+      font-family:var(--mono);
+      font-size:12px;
+      color:rgba(234,240,255,.92);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    /* Collapsible enemy log area */
+    .box{
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding:12px;
+      background: rgba(0,0,0,.16);
+    }
+    .box h4{margin:0 0 8px 0; font-size:12px; color:var(--muted); font-weight:900; letter-spacing:.2px}
+    .log{
+      max-height: 240px;
+      overflow:auto;
+      padding-right:6px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .msg{
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.18);
+      border-radius: 14px;
+      padding:10px 12px;
+      font-size:13px;
+      line-height:1.35;
+    }
+    .msg .t{font-family:var(--mono); font-size:11px; color:rgba(234,240,255,.7); margin-bottom:6px}
+
+    /* Sticky bottom action bar (mobile game feel) */
+    .actionbar{
+      position: fixed;
+      left:0; right:0; bottom:0;
+      padding: 10px 10px calc(10px + var(--safeB));
+      background: rgba(10,14,28,.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,.10);
+      z-index: 20;
+    }
+    .actions{
+      max-width: 720px;
+      margin: 0 auto;
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:10px;
+    }
+    .btn{
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      border-radius: 16px;
+      padding:12px 10px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      min-height:64px;
+      align-items:center;
+      justify-content:center;
+    }
+    .btn:active{transform: scale(.985)}
+    .btn.disabled{opacity:.45; cursor:not-allowed}
+    .btn .ic{font-size:22px}
+    .btn .nm{font-weight:900; font-size:12px}
+    .btn .ds{font-size:11px; color:var(--muted); text-align:center; line-height:1.2}
+
+    /* Modal (Puzzle + Choices) */
+    .modal{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.66);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:12px;
+      z-index:50;
+    }
+    .modal.show{display:flex}
+    .panel{
+      width: min(860px, 100%);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(18,26,51,.98), rgba(15,23,48,.98));
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: 0 30px 90px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .phdr{
+      padding:12px 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      background: rgba(255,255,255,.03);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .phdr strong{font-size:14px}
+    .pbody{padding:14px}
+
+    .split{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    .runes{display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 12px}
+    .rune{
+      width:56px; height:56px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      display:grid; place-items:center;
+      font-size:24px;
+    }
+    .rune.pick{cursor:pointer}
+    .rune.pick:active{transform: scale(.97)}
+    .rune.chosen{
+      border-color: rgba(68,255,178,.40);
+      background: rgba(68,255,178,.08);
+    }
+    .kpi{font-family:var(--mono); font-size:12px; color: rgba(234,240,255,.85)}
+    .rowBtns{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .grid3{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .choice{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.05);
+      border-radius: 16px;
+      padding:12px;
+      cursor:pointer;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .choice:active{transform: scale(.99)}
+    .tag{display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted)}
+    .tag b{color:var(--text)}
+    .centerNote{text-align:center; font-size:12px; color:var(--muted); margin-top:10px}
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <section class="card">
+      <div class="hdr">
+        <div class="title">
+          <div class="sig">🏛️</div>
+          <div>
+            <div>Olympus Rune Duel</div>
+            <div class="subtle">Mobile web • Tap puzzles • 5-minute rounds</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+          <div class="timer" id="roundTimer">05:00</div>
+          <button class="smallbtn" id="newRoundBtn">New Round</button>
+          <button class="smallbtn" id="helpBtn">Help</button>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; width:100%">
+          <div class="pill" id="heroPill">Hero: Athena 🦉</div>
+          <div class="pill" id="enemyPill">Enemy: Minotaur 🐂</div>
+          <div class="pill" id="stancePill">Stance: —</div>
+        </div>
+      </div>
+
+      <div class="body">
+        <div class="stat" style="margin-bottom:12px">
+          <h3><span>Hero</span><span class="subtle" id="heroPassive">Passive: —</span></h3>
+          <div class="bar"><div class="fill" id="heroHpFill"></div></div>
+          <div class="meta">
+            <span id="heroHpTxt">HP —</span>
+            <span class="pill">🛡️ <b id="heroArmor">0</b></span>
+            <span class="pill">🧿 <b id="heroWard">0</b></span>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="bar"><div class="fill" id="heroManaFill"></div></div>
+          <div class="meta">
+            <span id="heroManaTxt">Mana —</span>
+            <span class="pill">⚡ <b id="heroRegen">+2</b>/t</span>
+            <span class="pill">🩸 <b id="heroLeech">0</b>%</span>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="bar"><div class="fill" id="ultFill"></div></div>
+          <div class="meta">
+            <span id="ultTxt">Ult —</span>
+            <span class="pill">🌟 <b id="ultGain">x1.00</b></span>
+            <span class="pill">🎯 <b id="critChance">0</b>%</span>
+          </div>
+        </div>
+
+        <div class="stat">
+          <h3><span>Enemy</span><span class="subtle" id="enemyTrait">Trait: —</span></h3>
+          <div class="bar"><div class="fill" id="enemyHpFill"></div></div>
+          <div class="meta">
+            <span id="enemyHpTxt">HP —</span>
+            <span class="pill">☠️ <b id="enemyFury">0</b></span>
+            <span class="pill">🧊 <b id="enemyStun">0</b>t</span>
+            <span class="pill">🍷 <b id="enemyDazed">0</b>t</span>
+          </div>
+
+          <div style="height:10px"></div>
+
+          <div class="box">
+            <h4>Action Log</h4>
+            <div class="log" id="log"></div>
+          </div>
+
+          <div class="centerNote" style="margin-top:10px">
+            Tip: Use <b>Boons</b> early. Perfect puzzles often stun on Ultimate.
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sticky action bar -->
+  <div class="actionbar">
+    <div class="actions">
+      <div class="btn" id="btnPhysical">
+        <div class="ic" id="icPhys">⚔️</div>
+        <div class="nm" id="namePhys">Physical</div>
+        <div class="ds" id="descPhys">Tap runes • damage</div>
+      </div>
+
+      <div class="btn" id="btnMagic">
+        <div class="ic" id="icMagic">⚡</div>
+        <div class="nm" id="nameMagic">Magic</div>
+        <div class="ds" id="descMagic">Costs mana</div>
+      </div>
+
+      <div class="btn" id="btnHeal">
+        <div class="ic" id="icHeal">🩺</div>
+        <div class="nm" id="nameHeal">Heal</div>
+        <div class="ds" id="descHeal">Costs mana</div>
+      </div>
+
+      <div class="btn" id="btnBoon">
+        <div class="ic">🏺</div>
+        <div class="nm">Boon</div>
+        <div class="ds">Pick 1 upgrade</div>
+      </div>
+
+      <div class="btn" id="btnUltimate">
+        <div class="ic" id="icUlt">🌟</div>
+        <div class="nm" id="nameUlt">Ultimate</div>
+        <div class="ds" id="descUlt">Needs 100</div>
+      </div>
+
+      <div class="btn" id="btnSwitchHero">
+        <div class="ic">👤</div>
+        <div class="nm">Next Hero</div>
+        <div class="ds">Cycle roster</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Puzzle + Choices -->
+  <div class="modal" id="modal">
+    <div class="panel">
+      <div class="phdr">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <strong id="modalTitle">Rune Trial</strong>
+          <div class="subtle" id="modalSub">Memorize → tap back.</div>
+        </div>
+        <div class="pill">⏳ <b id="puzzleTimer">08.0</b>s</div>
+      </div>
+
+      <div class="pbody">
+        <div class="split">
+          <div class="box">
+            <h4>Sequence</h4>
+            <div class="runes" id="sequenceArea"></div>
+            <div class="subtle" id="sequenceNote">Reveals briefly, then hides.</div>
+          </div>
+
+          <div class="box">
+            <h4>Your Input</h4>
+            <div class="runes" id="inputArea"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px;">
+              <div class="kpi" id="accuracyKpi">Accuracy: —</div>
+              <div class="rowBtns">
+                <button class="smallbtn" id="undoBtn">Undo</button>
+                <button class="smallbtn" id="clearBtn">Clear</button>
+                <button class="smallbtn" id="submitBtn">Submit</button>
+              </div>
+            </div>
+
+            <div class="centerNote">Auto-submits at 0.</div>
+          </div>
+
+          <div class="box">
+            <h4>Rune Palette</h4>
+            <div class="runes" id="paletteArea"></div>
+            <div class="subtle">Tap to match the hidden sequence.</div>
+          </div>
+
+          <div id="chooser" style="display:none;">
+            <div class="box">
+              <h4 id="chooserTitle">Choose 1</h4>
+              <div class="grid3" id="chooserGrid"></div>
+              <div class="centerNote">Pick one option — applies immediately.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // If you want tiny haptic feedback on supported Android devices:
+  const buzz = (ms=12) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch(_){} };
+
+  const RUNES = [
+    { id:"temple", icon:"🏛️", name:"Temple" },
+    { id:"thunder", icon:"⚡", name:"Thunder" },
+    { id:"owl",    icon:"🦉", name:"Owl" },
+    { id:"trident",icon:"🔱", name:"Trident" },
+    { id:"shield", icon:"🛡️", name:"Aegis" },
+    { id:"bow",    icon:"🏹", name:"Arrow" },
+    { id:"flame",  icon:"🔥", name:"Flame" },
+    { id:"skull",  icon:"💀", name:"Skull" },
+    { id:"grape",  icon:"🍇", name:"Grape" },
+    { id:"crown",  icon:"👑", name:"Crown" },
+  ];
+
+  const STANCES = [
+    { id:"guard", icon:"🛡️", name:"Guard" },
+    { id:"ward",  icon:"🌀", name:"Ward"  },
+    { id:"rage",  icon:"🔥", name:"Rage"  },
+    { id:"venom", icon:"🐍", name:"Venom" },
+  ];
+
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+  const pick = (arr)=>arr[Math.floor(Math.random()*arr.length)];
+  const nowTime = () => new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const fmtMMSS = (sec) => {
+    sec = Math.max(0, Math.floor(sec));
+    const m = Math.floor(sec/60), s = sec%60;
+    return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+  };
+  const el = (id) => document.getElementById(id);
+
+  function setFill(fillEl, ratio, color){
+    fillEl.style.width = `${clamp(ratio*100,0,100)}%`;
+    fillEl.style.background = color;
+  }
+  function runeChip(r, className="rune"){
+    const d = document.createElement("div");
+    d.className = className;
+    d.title = r.name;
+    d.textContent = r.icon;
+    return d;
+  }
+  function addLog(text, tone="neutral"){
+    const logEl = el("log");
+    const m = document.createElement("div");
+    m.className = "msg";
+    const t = document.createElement("div");
+    t.className = "t";
+    t.textContent = nowTime();
+    const b = document.createElement("div");
+    b.textContent = text;
+    if (tone === "good") m.style.borderLeft = "4px solid rgba(68,255,178,.6)";
+    if (tone === "bad")  m.style.borderLeft = "4px solid rgba(255,92,122,.65)";
+    if (tone === "warn") m.style.borderLeft = "4px solid rgba(255,214,107,.65)";
+    m.appendChild(t); m.appendChild(b);
+    logEl.prepend(m);
+  }
+
+  // PLAYABLE GODS (same roster)
+  const HEROES = [
+    { id:"dionysus", name:"Dionysus", icon:"🍇",
+      passiveText:"Revelry: Magic applies Dazed (enemy -15% dmg, 2 turns). Heal restores +3 mana.",
+      init:(s)=>{ s.maxMana+=8; s.mana=s.maxMana; s.magicAddsDazed=2; s.healManaBonus=3; },
+      skills:{ phys:{name:"Thyrsus Strike",icon:"🍷",desc:"Rune puzzle • medium damage"},
+              mag:{name:"Bacchic Frenzy",icon:"🍇",desc:"Costs mana • higher dmg + Dazed"},
+              heal:{name:"Wine of Renewal",icon:"🏺",desc:"Costs mana • heal + mana"},
+              ult:{name:"Ecstatic Rapture",icon:"🎭",desc:"Big hit • perfect stuns"} } },
+    { id:"zeus", name:"Zeus", icon:"⚡",
+      passiveText:"Stormmind: +10 max mana, +15% ultimate gain. Magic has small chain damage.",
+      init:(s)=>{ s.maxMana+=10; s.mana=s.maxMana; s.ultGainMult*=1.15; s.chainPct=0.15; },
+      skills:{ phys:{name:"Thunder Punch",icon:"👊",desc:"Rune puzzle • solid damage"},
+              mag:{name:"Lightning Bolt",icon:"⚡",desc:"Costs mana • high damage + chain"},
+              heal:{name:"Olympian Guard",icon:"🛡️",desc:"Costs mana • heal + Ward"},
+              ult:{name:"Wrath of Olympus",icon:"🌩️",desc:"Massive hit • less stance penalty"} } },
+    { id:"poseidon", name:"Poseidon", icon:"🔱",
+      passiveText:"Tides: +12 max HP. Each turn: heal 2. Magic adds Soaked (enemy +8% magic dmg, 2 turns).",
+      init:(s)=>{ s.maxHp+=12; s.hp=s.maxHp; s.turnRegenHp+=2; s.magicAddsSoaked=2; },
+      skills:{ phys:{name:"Trident Jab",icon:"🔱",desc:"Rune puzzle • damage"},
+              mag:{name:"Riptide",icon:"🌊",desc:"Costs mana • damage + Soaked"},
+              heal:{name:"Seafoam Mend",icon:"🫧",desc:"Costs mana • heal + Ward"},
+              ult:{name:"Tsunami",icon:"🌊",desc:"Huge hit • stuns"} } },
+    { id:"persephone", name:"Persephone", icon:"🌸",
+      passiveText:"Spring/Underworld: Heal +10%. Perfect puzzles grant +2 HP regen next turn.",
+      init:(s)=>{ s.healMult*=1.10; s.perfectRegen=2; },
+      skills:{ phys:{name:"Reaping Slash",icon:"🌾",desc:"Rune puzzle • dmg + small self-heal"},
+              mag:{name:"Bloom Curse",icon:"🌸",desc:"Costs mana • damage"},
+              heal:{name:"Verdant Restore",icon:"🌿",desc:"Costs mana • strong heal"},
+              ult:{name:"Queen of Seasons",icon:"👑",desc:"Big heal + big hit"} } },
+    { id:"artemis", name:"Artemis", icon:"🏹",
+      passiveText:"Huntress: +10% crit. Physical ignores Guard penalty. Crits grant +8 Ult.",
+      init:(s)=>{ s.critChance+=10; s.ignoreGuard=true; s.critUltBonus=8; },
+      skills:{ phys:{name:"Piercing Arrow",icon:"🏹",desc:"Rune puzzle • ignores Guard"},
+              mag:{name:"Moonshot",icon:"🌙",desc:"Costs mana • high damage"},
+              heal:{name:"Trail Remedy",icon:"🩺",desc:"Costs mana • heal • clears Venom"},
+              ult:{name:"Volley of Stars",icon:"✨",desc:"Multi-hit • scales with accuracy"} } },
+    { id:"hades", name:"Hades", icon:"💀",
+      passiveText:"Lord of the Dead: 12% lifesteal. Ultimate reduces enemy Fury by 20.",
+      init:(s)=>{ s.leechPct+=12; s.ultFuryBreak=20; },
+      skills:{ phys:{name:"Underworld Slash",icon:"💀",desc:"Rune puzzle • dmg + lifesteal"},
+              mag:{name:"Soul Chain",icon:"⛓️",desc:"Costs mana • damage + Dazed"},
+              heal:{name:"Stygian Pact",icon:"🩸",desc:"Costs mana • heal + Armor"},
+              ult:{name:"Grasp of Tartarus",icon:"🕳️",desc:"Huge hit • stuns • breaks Fury"} } },
+    { id:"hera", name:"Hera", icon:"👑",
+      passiveText:"Queen’s Command: Start with +2 Armor. Heal also grants Ward shield.",
+      init:(s)=>{ s.armor+=2; s.healAddsWard=8; },
+      skills:{ phys:{name:"Sovereign Strike",icon:"👑",desc:"Rune puzzle • steady dmg"},
+              mag:{name:"Judgement Ray",icon:"✨",desc:"Costs mana • damage"},
+              heal:{name:"Royal Blessing",icon:"🛡️",desc:"Costs mana • heal + Ward"},
+              ult:{name:"Majesty’s Decree",icon:"⚖️",desc:"Big hit • buffs • perfect stuns"} } },
+    { id:"athena", name:"Athena", icon:"🦉",
+      passiveText:"Wisdom: +7% puzzle power. Guard penalties reduced.",
+      init:(s)=>{ s.puzzlePowerMult*=1.07; s.guardPenaltyReduce=0.5; },
+      skills:{ phys:{name:"Spear & Shield",icon:"🛡️",desc:"Rune puzzle • dmg + Ward"},
+              mag:{name:"Tactical Spark",icon:"🧠",desc:"Costs mana • damage • boosts puzzles"},
+              heal:{name:"Strategic Recover",icon:"🩺",desc:"Costs mana • heal + Armor"},
+              ult:{name:"Aegis Nova",icon:"🛡️",desc:"Big hit • huge Ward • perfect stuns"} } },
+    { id:"ares", name:"Ares", icon:"⚔️",
+      passiveText:"Warborn: +15% physical. Physical gives extra Ultimate gain.",
+      init:(s)=>{ s.physMult*=1.15; s.physUltGainBonus=0.20; },
+      skills:{ phys:{name:"Berserker Cleave",icon:"⚔️",desc:"Rune puzzle • heavy damage"},
+              mag:{name:"Warfire",icon:"🔥",desc:"Costs mana • damage • DoT"},
+              heal:{name:"Battle Roar",icon:"🩸",desc:"Costs mana • small heal + Armor"},
+              ult:{name:"God of War",icon:"⚔️",desc:"Massive hit • perfect stuns"} } },
+  ];
+
+  const ENEMIES = [
+    { id:"medusa",   name:"Medusa",   icon:"🐍", maxHp:145, trait:"Petrify: sometimes adds an extra rune to your next puzzle." },
+    { id:"cerberus", name:"Cerberus", icon:"🐶", maxHp:160, trait:"Triple Bite: can hit 2–3 times." },
+    { id:"minotaur", name:"Minotaur", icon:"🐂", maxHp:150, trait:"Brutal: big hits; Fury grows faster." },
+    { id:"cyclops",  name:"Cyclops",  icon:"👁️", maxHp:170, trait:"Heavy Blows: slower, very hard hits." },
+    { id:"chimera",  name:"Chimera",  icon:"🐲", maxHp:165, trait:"Elemental: venom stance more often." },
+    { id:"centaur",  name:"Centaur",  icon:"🏇", maxHp:155, trait:"Skirmisher: frequent double taps." },
+  ];
+
+  // DOM refs
+  const roundTimerEl = el("roundTimer");
+  const heroPill = el("heroPill");
+  const enemyPill = el("enemyPill");
+  const stancePill = el("stancePill");
+  const newRoundBtn = el("newRoundBtn");
+  const helpBtn = el("helpBtn");
+
+  const heroPassive = el("heroPassive");
+  const heroHpFill = el("heroHpFill");
+  const heroHpTxt  = el("heroHpTxt");
+  const heroManaFill = el("heroManaFill");
+  const heroManaTxt  = el("heroManaTxt");
+  const ultFill = el("ultFill");
+  const ultTxt  = el("ultTxt");
+  const heroArmorEl = el("heroArmor");
+  const heroWardEl  = el("heroWard");
+  const heroRegenEl = el("heroRegen");
+  const heroLeechEl = el("heroLeech");
+  const ultGainEl   = el("ultGain");
+  const critChanceEl= el("critChance");
+
+  const enemyTraitEl = el("enemyTrait");
+  const enemyHpFill = el("enemyHpFill");
+  const enemyHpTxt  = el("enemyHpTxt");
+  const enemyFuryEl = el("enemyFury");
+  const enemyStunEl = el("enemyStun");
+  const enemyDazedEl= el("enemyDazed");
+
+  const btnPhysical = el("btnPhysical");
+  const btnMagic = el("btnMagic");
+  const btnHeal = el("btnHeal");
+  const btnBoon = el("btnBoon");
+  const btnUltimate = el("btnUltimate");
+  const btnSwitchHero = el("btnSwitchHero");
+
+  const icPhys = el("icPhys"), icMagic=el("icMagic"), icHeal=el("icHeal"), icUlt=el("icUlt");
+  const namePhys=el("namePhys"), nameMagic=el("nameMagic"), nameHeal=el("nameHeal"), nameUlt=el("nameUlt");
+  const descPhys=el("descPhys"), descMagic=el("descMagic"), descHeal=el("descHeal"), descUlt=el("descUlt");
+
+  const modal = el("modal");
+  const modalTitle = el("modalTitle");
+  const modalSub = el("modalSub");
+  const puzzleTimerEl = el("puzzleTimer");
+  const sequenceArea = el("sequenceArea");
+  const inputArea = el("inputArea");
+  const paletteArea = el("paletteArea");
+  const undoBtn = el("undoBtn");
+  const clearBtn = el("clearBtn");
+  const submitBtn = el("submitBtn");
+  const accuracyKpi = el("accuracyKpi");
+  const sequenceNote = el("sequenceNote");
+  const chooser = el("chooser");
+  const chooserTitle = el("chooserTitle");
+  const chooserGrid = el("chooserGrid");
+
+  // State
+  let state = null;
+  let roundInterval = null;
+
+  // Puzzle
+  let puzzle = null;
+  let puzzleInterval = null;
+
+  function stopRoundTimer(){ if (roundInterval) clearInterval(roundInterval); roundInterval=null; }
+  function startRoundTimer(){
+    roundInterval = setInterval(() => {
+      if (!state || state.roundOver) return;
+      state.roundSeconds -= 1;
+      if (state.roundSeconds <= 0){
+        state.roundSeconds = 0;
+        endRound(false, "Time’s up — the enemy endures. Try again!");
+      }
+      updateUI();
+    }, 1000);
+  }
+
+  function addLogStart(){
+    el("log").innerHTML = "";
+    addLog("A new duel begins beneath Olympus’ marble.", "warn");
+    addLog(`You invoke ${state.hero.name} ${state.hero.icon}.`, "neutral");
+    addLog(`A ${state.enemy.name} ${state.enemy.icon} approaches…`, "neutral");
+  }
+
+  function baseState(heroIdx){
+    const hero = HEROES[heroIdx % HEROES.length];
+    const enemy = pick(ENEMIES);
+    const s = {
+      roundSeconds: 300, roundOver:false,
+      heroIdx: heroIdx % HEROES.length,
+      hero,
+
+      maxHp: 100, hp: 100,
+      maxMana: 40, mana: 40,
+      armor: 0, ward: 0, ult: 0,
+
+      puzzlePowerMult: 1.00, ultGainMult: 1.00,
+      critChance: 0, leechPct: 0,
+
+      physBase: 13, magicBase: 19, healBase: 20,
+      physMult: 1.00, magicMult: 1.00, healMult: 1.00,
+
+      magicCost: 15, healCost: 10,
+      turnRegenMana: 2, turnRegenHp: 0,
+
+      magicAddsDazed: 0, magicAddsSoaked: 0, soaked: 0,
+      healManaBonus: 0, healAddsWard: 0,
+      ignoreGuard: false, critUltBonus: 0,
+      chainPct: 0, perfectRegen: 0,
+      guardPenaltyReduce: 0, physUltGainBonus: 0,
+      ultFuryBreak: 0,
+
+      enemy, enemyHp: enemy.maxHp,
+      enemyFury: 0, enemyStun: 0, enemyDazed: 0,
+      stance: pick(STANCES).id,
+
+      venomOnYou: 0,
+      warfireDoT: 0,
+
+      nextPuzzleExtraRune: 0,
+    };
+    hero.init(s);
+    s.hp = s.maxHp;
+    s.mana = s.maxMana;
+    return s;
+  }
+
+  function resetRound(keepHero=true){
+    const idx = keepHero && state ? state.heroIdx : 0;
+    state = baseState(idx);
+    stopRoundTimer();
+    startRoundTimer();
+    addLogStart();
+    updateUI();
+  }
+
+  function endRound(win, msg){
+    if (state.roundOver) return;
+    state.roundOver = true;
+    updateUI();
+    addLog(msg, win ? "good" : "bad");
+    addLog("Tap “New Round” to play again.", "neutral");
+  }
+
+  function stanceMods(actionType){
+    const st = STANCES.find(x => x.id === state.stance) || STANCES[0];
+    let mult = 1.0;
+    if (st.id === "guard"){
+      if (actionType === "physical") mult *= 0.90;
+      if (actionType === "magic")   mult *= 1.06;
+      if (state.guardPenaltyReduce && actionType==="physical"){
+        const penalty = 1.0 - mult;
+        mult = 1.0 - (penalty * (1.0 - state.guardPenaltyReduce));
+      }
+      if (state.ignoreGuard && actionType==="physical") mult = Math.max(mult, 1.0);
+    }
+    if (st.id === "ward"){
+      if (actionType === "magic")   mult *= 0.90;
+      if (actionType === "physical")mult *= 1.06;
+    }
+    if (st.id === "venom") mult *= 0.96;
+    return mult;
+  }
+
+  function rollCrit(){
+    const c = clamp(state.critChance, 0, 60);
+    return Math.random() < (c/100);
+  }
+
+  function dealToEnemy(amount){ state.enemyHp = clamp(state.enemyHp - amount, 0, state.enemy.maxHp); }
+  function healHero(amount){ state.hp = clamp(state.hp + amount, 0, state.maxHp); }
+
+  function takeDamage(amount){
+    let dmg = amount;
+    if (state.ward > 0){
+      const soak = Math.min(state.ward, dmg);
+      state.ward -= soak;
+      dmg -= soak;
+    }
+    dmg = Math.max(1, dmg - state.armor);
+    state.hp = clamp(state.hp - dmg, 0, state.maxHp);
+    return dmg;
+  }
+
+  function gainUltimate(acc, isPhysical=false){
+    let base = 12;
+    let gain = base * acc * state.ultGainMult;
+    if (isPhysical && state.physUltGainBonus) gain *= (1 + state.physUltGainBonus);
+    state.ult = clamp(state.ult + gain, 0, 100);
+  }
+
+  function lifestealFrom(dmg){
+    if (state.leechPct > 0){
+      const heal = Math.max(0, Math.round(dmg * (state.leechPct/100)));
+      if (heal > 0){
+        healHero(heal);
+        addLog(`🩸 Lifesteal heals ${heal} HP.`, "good");
+      }
+    }
+  }
+
+  function applyCrit(dmg){
+    const out = Math.round(dmg * 1.35);
+    if (state.critUltBonus) state.ult = clamp(state.ult + state.critUltBonus, 0, 100);
+    addLog(`🎯 Critical hit!`, "warn");
+    return out;
+  }
+
+  function enemyDotTick(){
+    if (state.venomOnYou > 0){
+      const real = takeDamage(4);
+      addLog(`🐍 Venom burns for ${real} damage.`, "bad");
+      state.venomOnYou -= 1;
+    }
+    if (state.warfireDoT > 0){
+      dealToEnemy(5);
+      addLog(`🔥 Warfire deals 5 damage over time.`, "good");
+      state.warfireDoT -= 1;
+    }
+  }
+
+  function enemyTurn(){
+    if (state.roundOver) return;
+
+    if (state.enemyStun > 0){
+      addLog(`${state.enemy.icon} is stunned and loses its turn!`, "good");
+      state.enemyFury = clamp(state.enemyFury + 2, 0, 100);
+      return;
+    }
+
+    let base = 10 + Math.floor(state.enemyFury * 0.12);
+    const st = STANCES.find(x => x.id === state.stance) || STANCES[0];
+    if (st.id === "rage") base = Math.floor(base * 1.22);
+    if (state.enemy.id === "cyclops") base += 6;
+    if (state.enemy.id === "minotaur") base += 3;
+    if (state.enemy.id === "centaur") base -= 1;
+    if (state.enemyDazed > 0) base = Math.floor(base * 0.85);
+
+    let hits = 1;
+    if (state.enemy.id === "cerberus") hits = (Math.random() < 0.55 ? 2 : 3);
+    if (state.enemy.id === "centaur") hits = (Math.random() < 0.60 ? 2 : 1);
+
+    if (state.enemy.id === "medusa" && Math.random() < 0.28){
+      state.nextPuzzleExtraRune = (state.nextPuzzleExtraRune || 0) + 1;
+      addLog(`🐍 Medusa’s gaze warps memory — next puzzle is longer.`, "warn");
+    }
+
+    if (st.id === "venom" && Math.random() < 0.55){
+      state.venomOnYou = clamp((state.venomOnYou||0) + 2, 0, 6);
+      addLog(`🐍 Venom afflicts you (DoT).`, "bad");
+    }
+
+    for (let i=0; i<hits; i++){
+      const dmg = Math.max(2, Math.floor(base * (hits>1 ? 0.55 : 1.0)));
+      const real = takeDamage(dmg);
+      addLog(`${state.enemy.icon} hits for ${real} damage.`, "bad");
+    }
+
+    let furyGain = 6;
+    if (state.enemy.id === "minotaur") furyGain = 8;
+    if (state.enemy.id === "chimera") furyGain = 7;
+    state.enemyFury = clamp(state.enemyFury + furyGain, 0, 100);
+  }
+
+  function applyPerfectPassive(perfect){
+    if (!perfect) return;
+    if (state.hero.id === "persephone" && state.perfectRegen){
+      state.turnRegenHp = clamp(state.turnRegenHp + state.perfectRegen, 0, 10);
+      addLog(`🌸 Perfect: +${state.perfectRegen} HP regen/turn.`, "warn");
+    }
+  }
+
+  function applyEndOfPlayerTurn(){
+    if (state.turnRegenMana > 0) state.mana = clamp(state.mana + state.turnRegenMana, 0, state.maxMana);
+    if (state.turnRegenHp > 0){
+      state.hp = clamp(state.hp + state.turnRegenHp, 0, state.maxHp);
+      addLog(`${state.hero.icon} passive restores ${state.turnRegenHp} HP.`, "good");
+    }
+
+    enemyDotTick();
+    enemyTurn();
+
+    // Chimera more venom
+    if (state.enemy.id === "chimera" && Math.random() < 0.45) state.stance = "venom";
+    else state.stance = pick(STANCES).id;
+
+    if (state.enemyStun > 0) state.enemyStun -= 1;
+    if (state.enemyDazed > 0) state.enemyDazed -= 1;
+    if (state.soaked > 0) state.soaked -= 1;
+
+    if (state.enemyHp <= 0) endRound(true, "Victory! The enemy falls before divine will.");
+    if (state.hp <= 0) endRound(false, "Defeat… Your hero collapses.");
+    updateUI();
+  }
+
+  // Puzzle modal
+  function stopPuzzleTimer(){ if (puzzleInterval) clearInterval(puzzleInterval); puzzleInterval=null; }
+  function closePuzzle(){
+    stopPuzzleTimer();
+    modal.classList.remove("show");
+    chooser.style.display = "none";
+    puzzle = null;
+    updateUI();
+  }
+
+  function computeAccuracy(input, seq){
+    let correct = 0;
+    const n = Math.min(input.length, seq.length);
+    for (let i=0; i<n; i++){
+      if (input[i].id === seq[i].id) correct++;
+    }
+    return correct / seq.length;
+  }
+
+  function renderSequence(show){
+    sequenceArea.innerHTML = "";
+    if (!puzzle) return;
+    if (show){
+      puzzle.seq.forEach(r => sequenceArea.appendChild(runeChip(r, "rune")));
+      sequenceNote.textContent = "Memorize quickly…";
+    } else {
+      for (let i=0; i<puzzle.seq.length; i++){
+        const d = document.createElement("div");
+        d.className = "rune";
+        d.textContent = "❓";
+        sequenceArea.appendChild(d);
+      }
+      sequenceNote.textContent = "Now repeat it from memory.";
+    }
+  }
+
+  function renderInput(){
+    inputArea.innerHTML = "";
+    if (!puzzle) return;
+
+    puzzle.input.forEach(r => inputArea.appendChild(runeChip(r, "rune chosen")));
+    for (let i=puzzle.input.length; i<puzzle.seq.length; i++){
+      const d = document.createElement("div");
+      d.className = "rune";
+      d.textContent = "—";
+      inputArea.appendChild(d);
+    }
+
+    const acc = puzzle.input.length ? computeAccuracy(puzzle.input, puzzle.seq) : null;
+    accuracyKpi.textContent = acc==null ? "Accuracy: —" : `Accuracy: ${(acc*100).toFixed(0)}%`;
+  }
+
+  function renderPalette(){
+    paletteArea.innerHTML = "";
+    if (!puzzle) return;
+
+    const paletteSet = new Map();
+    puzzle.seq.forEach(r => paletteSet.set(r.id, r));
+    while (paletteSet.size < 7){
+      const r = pick(RUNES);
+      paletteSet.set(r.id, r);
+    }
+    const arr = Array.from(paletteSet.values());
+    for (let i=arr.length-1; i>0; i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+
+    arr.forEach(r => {
+      const d = runeChip(r, "rune pick");
+      d.onclick = () => {
+        if (!puzzle || state.roundOver) return;
+        if (puzzle.input.length >= puzzle.seq.length) return;
+        buzz(10);
+        puzzle.input.push(r);
+        renderInput();
+      };
+      paletteArea.appendChild(d);
+    });
+  }
+
+  function openPuzzle({title, subtitle, baseLen, timeLimit, onResolve, showChooser=false, chooserTitleText="", choices=[]}){
+    if (state.roundOver) return;
+
+    const extra = state.nextPuzzleExtraRune || 0;
+    state.nextPuzzleExtraRune = 0;
+
+    const len = clamp(baseLen + extra, 3, 7);
+    const seq = [];
+    for (let i=0; i<len; i++) seq.push(pick(RUNES));
+
+    puzzle = { seq, input: [], timeLeft: timeLimit, revealSeconds: Math.min(1.7, 0.85 + len*0.12), onResolve, showChooser, chooserTitleText, choices };
+
+    modalTitle.textContent = title;
+    modalSub.textContent = subtitle;
+    chooser.style.display = "none";
+    chooserGrid.innerHTML = "";
+    accuracyKpi.textContent = "Accuracy: —";
+
+    renderSequence(true);
+    renderInput();
+    renderPalette();
+
+    modal.classList.add("show");
+    updateUI();
+
+    setTimeout(() => { if (puzzle) renderSequence(false); }, puzzle.revealSeconds * 1000);
+
+    stopPuzzleTimer();
+    puzzleTimerEl.textContent = puzzle.timeLeft.toFixed(1);
+    puzzleInterval = setInterval(() => {
+      if (!puzzle) return;
+      puzzle.timeLeft -= 0.1;
+      if (puzzle.timeLeft <= 0){
+        puzzle.timeLeft = 0;
+        puzzleTimerEl.textContent = "0.0";
+        submitPuzzle(true);
+      } else puzzleTimerEl.textContent = puzzle.timeLeft.toFixed(1);
+    }, 100);
+  }
+
+  function submitPuzzle(auto=false){
+    if (!puzzle) return;
+    stopPuzzleTimer();
+
+    const acc = computeAccuracy(puzzle.input, puzzle.seq);
+    const power = acc * state.puzzlePowerMult;
+    const perfect = acc >= 0.999;
+    applyPerfectPassive(perfect);
+
+    accuracyKpi.textContent = `Accuracy: ${(acc*100).toFixed(0)}% ${perfect ? "✅" : ""}`;
+
+    if (puzzle.showChooser){
+      chooser.style.display = "block";
+      chooserTitle.textContent = puzzle.chooserTitleText || "Choose 1";
+      chooserGrid.innerHTML = "";
+      puzzle.choices.forEach(c => {
+        const d = document.createElement("div");
+        d.className = "choice";
+        d.innerHTML = `<div class="tag"><span style="font-size:18px">${c.icon}</span> <b>${c.title}</b></div><div class="subtle">${c.desc}</div>`;
+        d.onclick = () => {
+          buzz(12);
+          c.apply({acc, power, perfect});
+          puzzle.onResolve({acc, power, perfect, auto});
+          closePuzzle();
+          applyEndOfPlayerTurn();
+        };
+        chooserGrid.appendChild(d);
+      });
+      return;
+    }
+
+    puzzle.onResolve({acc, power, perfect, auto});
+    closePuzzle();
+    applyEndOfPlayerTurn();
+  }
+
+  // Modal buttons
+  undoBtn.onclick = () => { if (!puzzle) return; buzz(8); puzzle.input.pop(); renderInput(); };
+  clearBtn.onclick = () => { if (!puzzle) return; buzz(8); puzzle.input=[]; renderInput(); };
+  submitBtn.onclick = () => submitPuzzle(false);
+
+  // Boons
+  function boonChoices(){
+    const all = [
+      { icon:"❤️", title:"+Max HP", desc:"+10 Max HP (and heal 10).", apply:()=>{ state.maxHp+=10; healHero(10); addLog("🏺 Boon: +10 Max HP.", "good"); } },
+      { icon:"🔷", title:"+Max Mana", desc:"+8 Max Mana (and restore 8).", apply:()=>{ state.maxMana+=8; state.mana=clamp(state.mana+8,0,state.maxMana); addLog("🏺 Boon: +8 Max Mana.", "good"); } },
+      { icon:"🛡️", title:"+Armor", desc:"+2 Armor.", apply:()=>{ state.armor+=2; addLog("🏺 Boon: +2 Armor.", "good"); } },
+      { icon:"🧿", title:"+Ward", desc:"Gain 18 Ward now.", apply:()=>{ state.ward+=18; addLog("🏺 Boon: +18 Ward.", "good"); } },
+      { icon:"⚔️", title:"+Physical", desc:"Physical base +3.", apply:()=>{ state.physBase+=3; addLog("🏺 Boon: Physical +3.", "good"); } },
+      { icon:"⚡", title:"+Magic", desc:"Magic base +4.", apply:()=>{ state.magicBase+=4; addLog("🏺 Boon: Magic +4.", "good"); } },
+      { icon:"🌟", title:"Ult Gain", desc:"Ultimate gain +12%.", apply:()=>{ state.ultGainMult*=1.12; addLog("🏺 Boon: Ult gain increased.", "good"); } },
+      { icon:"🎯", title:"Crit", desc:"+6% crit chance.", apply:()=>{ state.critChance=clamp(state.critChance+6,0,60); addLog("🏺 Boon: Crit up.", "good"); } },
+      { icon:"🩸", title:"Leech", desc:"+5% lifesteal.", apply:()=>{ state.leechPct=clamp(state.leechPct+5,0,30); addLog("🏺 Boon: Lifesteal up.", "good"); } },
+      { icon:"🏺", title:"Lower Costs", desc:"Magic/Heal costs -2 (min 6).", apply:()=>{ state.magicCost=Math.max(6,state.magicCost-2); state.healCost=Math.max(6,state.healCost-2); addLog("🏺 Boon: Costs reduced.", "good"); } },
+    ];
+    const pool = all.slice(), out=[];
+    while (out.length<3){
+      const idx = Math.floor(Math.random()*pool.length);
+      out.push(pool.splice(idx,1)[0]);
+    }
+    return out;
+  }
+
+  function doPhysical(){
+    const stMult = stanceMods("physical");
+    openPuzzle({
+      title: `${state.hero.skills.phys.name} (${state.hero.name})`,
+      subtitle: "Repeat the rune sequence to empower your strike.",
+      baseLen: 3,
+      timeLimit: 8.0,
+      onResolve: ({acc, power, perfect}) => {
+        let dmg = state.physBase * state.physMult * stMult * (0.55 + power);
+        if (state.hero.id === "ares") dmg *= (1 + (state.enemyFury*0.002));
+        if (rollCrit()) dmg = applyCrit(dmg);
+        if (perfect) dmg *= 1.12;
+        dmg = Math.max(1, Math.round(dmg));
+        dealToEnemy(dmg);
+        lifestealFrom(dmg);
+        gainUltimate(acc, true);
+        addLog(`${state.hero.skills.phys.icon} You deal ${dmg} damage.`, "good");
+
+        if (state.hero.id === "persephone"){
+          const small = Math.max(1, Math.round(3 + 6*acc));
+          healHero(small);
+          addLog(`🌾 Reaping restores ${small} HP.`, "good");
+        }
+        if (state.hero.id === "athena"){
+          const w = Math.round(6 + 10*acc);
+          state.ward += w;
+          addLog(`🧿 Ward +${w}.`, "good");
+        }
+      }
+    });
+  }
+
+  function doMagic(){
+    if (state.mana < state.magicCost) return;
+    const stMult = stanceMods("magic");
+    openPuzzle({
+      title: `${state.hero.skills.mag.name} (${state.hero.name})`,
+      subtitle: `Mana cost: ${state.magicCost}.`,
+      baseLen: 4,
+      timeLimit: 8.0,
+      onResolve: ({acc, power, perfect}) => {
+        state.mana = clamp(state.mana - state.magicCost, 0, state.maxMana);
+        let dmg = state.magicBase * state.magicMult * stMult * (0.60 + power);
+        if (state.soaked > 0) dmg *= 1.08;
+        if (rollCrit()) dmg = applyCrit(dmg);
+        if (perfect) dmg *= 1.18;
+
+        let chain = 0;
+        if (state.chainPct){
+          chain = Math.max(0, Math.round(dmg * state.chainPct * acc));
+          dmg += chain;
+        }
+        dmg = Math.max(1, Math.round(dmg));
+
+        dealToEnemy(dmg);
+        lifestealFrom(dmg);
+        gainUltimate(acc, false);
+
+        addLog(`${state.hero.skills.mag.icon} You deal ${dmg} magic damage.`, "good");
+        if (chain) addLog(`⚡ Chain arcs for +${chain}.`, "warn");
+
+        if (state.magicAddsDazed){
+          state.enemyDazed = Math.max(state.enemyDazed, state.magicAddsDazed);
+          addLog(`🍷 Enemy is Dazed (${state.enemyDazed}t).`, "warn");
+        }
+        if (state.magicAddsSoaked){
+          state.soaked = Math.max(state.soaked, state.magicAddsSoaked);
+          addLog(`🌊 Enemy is Soaked (${state.soaked}t).`, "warn");
+        }
+
+        if (state.hero.id === "hades") state.enemyDazed = Math.max(state.enemyDazed, 1);
+        if (state.hero.id === "athena"){ state.puzzlePowerMult *= 1.03; addLog(`🧠 Tactics: puzzle power grows.`, "good"); }
+        if (state.hero.id === "ares"){ state.warfireDoT = clamp(state.warfireDoT + 2, 0, 6); addLog(`🔥 Warfire ignites (DoT).`, "warn"); }
+      }
+    });
+  }
+
+  function doHeal(){
+    if (state.mana < state.healCost) return;
+    openPuzzle({
+      title: `${state.hero.skills.heal.name} (${state.hero.name})`,
+      subtitle: `Mana cost: ${state.healCost}.`,
+      baseLen: 4,
+      timeLimit: 8.0,
+      onResolve: ({acc, power, perfect}) => {
+        state.mana = clamp(state.mana - state.healCost, 0, state.maxMana);
+        let heal = state.healBase * state.healMult * (0.55 + power);
+        if (perfect) heal *= 1.15;
+        heal = Math.max(1, Math.round(heal));
+        healHero(heal);
+        addLog(`${state.hero.skills.heal.icon} You heal ${heal} HP.`, "good");
+
+        if (state.healManaBonus){
+          state.mana = clamp(state.mana + state.healManaBonus, 0, state.maxMana);
+          addLog(`🍇 +${state.healManaBonus} mana.`, "good");
+        }
+        if (state.healAddsWard){ state.ward += state.healAddsWard; addLog(`🧿 Ward +${state.healAddsWard}.`, "good"); }
+        if (state.hero.id === "zeus"){ const w = Math.round(6 + 10*acc); state.ward += w; addLog(`🧿 Ward +${w}.`, "good"); }
+        if (state.hero.id === "hades"){ state.armor += 1; addLog(`🛡️ Armor +1.`, "good"); }
+        if (state.hero.id === "artemis" && state.venomOnYou > 0){ state.venomOnYou = 0; addLog(`🏹 Venom purged.`, "warn"); }
+
+        state.ult = clamp(state.ult + (8 * acc * state.ultGainMult), 0, 100);
+      }
+    });
+  }
+
+  function doBoon(){
+    const choices = boonChoices();
+    openPuzzle({
+      title: "Boon of the Fates",
+      subtitle: "Longer sequence → choose 1 upgrade.",
+      baseLen: 5,
+      timeLimit: 9.0,
+      showChooser: true,
+      chooserTitleText: "Choose 1 Boon",
+      choices: choices.map(c => ({ icon:c.icon, title:c.title, desc:c.desc, apply:()=>c.apply() })),
+      onResolve: ({acc}) => { gainUltimate(acc, false); addLog(`🏺 Boon claimed.`, "good"); }
+    });
+  }
+
+  function doUltimate(){
+    if (state.ult < 100) return;
+    openPuzzle({
+      title: `${state.hero.skills.ult.name} (Ultimate)`,
+      subtitle: "Longer sequence. Perfect often stuns.",
+      baseLen: 6,
+      timeLimit: 10.0,
+      onResolve: ({acc, power, perfect}) => {
+        state.ult = 0;
+        let dmg = 46 * (0.75 + power);
+
+        if (state.ultFuryBreak){
+          state.enemyFury = clamp(state.enemyFury - state.ultFuryBreak, 0, 100);
+          addLog(`💀 Fury -${state.ultFuryBreak}.`, "warn");
+        }
+        if (state.hero.id === "zeus") dmg *= 1.08;
+        if (state.hero.id === "poseidon") state.enemyStun = Math.max(state.enemyStun, 1);
+        if (state.hero.id === "persephone"){ const split = Math.round(18 + 18*acc); healHero(split); addLog(`🌿 Heal ${split}.`, "good"); dmg *= 0.92; }
+        if (state.hero.id === "artemis"){
+          const hits = 2 + (acc>=0.75?1:0) + (acc>=0.95?1:0);
+          addLog(`✨ Volley: ${hits} hits.`, "warn");
+          dmg = dmg; // total is handled as single number for simplicity
+          dmg *= 1.05;
+        }
+        if (state.hero.id === "ares") dmg *= (1 + (state.enemyFury*0.006));
+
+        if (perfect){
+          dmg *= 1.25;
+          state.enemyStun = Math.max(state.enemyStun, 1);
+          addLog(`🌟 Perfect Ultimate! Enemy stunned!`, "good");
+        }
+
+        dmg = Math.max(1, Math.round(dmg));
+        dealToEnemy(dmg);
+        lifestealFrom(dmg);
+        addLog(`${state.hero.skills.ult.icon} Ultimate hits for ${dmg}!`, "good");
+      }
+    });
+  }
+
+  // UI
+  function updateUI(){
+    roundTimerEl.textContent = fmtMMSS(state.roundSeconds);
+
+    heroPill.textContent = `Hero: ${state.hero.name} ${state.hero.icon}`;
+    enemyPill.textContent = `Enemy: ${state.enemy.name} ${state.enemy.icon}`;
+    const st = STANCES.find(x => x.id === state.stance) || STANCES[0];
+    stancePill.textContent = `Stance: ${st.icon} ${st.name}`;
+
+    heroPassive.textContent = state.hero.passiveText;
+
+    setFill(heroHpFill, state.hp/state.maxHp, "rgba(68,255,178,1)");
+    heroHpTxt.textContent = `HP ${Math.floor(state.hp)} / ${state.maxHp}`;
+
+    setFill(heroManaFill, state.mana/state.maxMana, "rgba(122,167,255,1)");
+    heroManaTxt.textContent = `Mana ${Math.floor(state.mana)} / ${state.maxMana}`;
+
+    setFill(ultFill, state.ult/100, "rgba(255,214,107,1)");
+    ultTxt.textContent = `Ult ${Math.floor(state.ult)} / 100`;
+
+    heroArmorEl.textContent = String(state.armor);
+    heroWardEl.textContent = String(Math.floor(state.ward));
+    heroRegenEl.textContent = `+${state.turnRegenMana}`;
+    heroLeechEl.textContent = String(state.leechPct);
+    ultGainEl.textContent = `x${state.ultGainMult.toFixed(2)}`;
+    critChanceEl.textContent = String(state.critChance);
+
+    enemyTraitEl.textContent = `Trait: ${state.enemy.trait}`;
+    setFill(enemyHpFill, state.enemyHp/state.enemy.maxHp, "rgba(255,92,122,1)");
+    enemyHpTxt.textContent = `HP ${Math.floor(state.enemyHp)} / ${state.enemy.maxHp}`;
+    enemyFuryEl.textContent = String(state.enemyFury);
+    enemyStunEl.textContent = String(state.enemyStun);
+    enemyDazedEl.textContent = String(state.enemyDazed);
+
+    // labels
+    const sk = state.hero.skills;
+    namePhys.textContent = sk.phys.name; descPhys.textContent = "Tap runes • damage"; icPhys.textContent = sk.phys.icon;
+    nameMagic.textContent = sk.mag.name; descMagic.textContent = `Cost ${state.magicCost}`; icMagic.textContent = sk.mag.icon;
+    nameHeal.textContent = sk.heal.name; descHeal.textContent = `Cost ${state.healCost}`; icHeal.textContent = sk.heal.icon;
+    nameUlt.textContent = sk.ult.name; descUlt.textContent = state.ult >= 100 ? "Ready!" : "Charge to 100"; icUlt.textContent = sk.ult.icon;
+
+    const canAct = !state.roundOver && !modal.classList.contains("show");
+    const canMagic = canAct && state.mana >= state.magicCost;
+    const canHeal  = canAct && state.mana >= state.healCost;
+    const canUlt   = canAct && state.ult >= 100;
+
+    btnPhysical.classList.toggle("disabled", !canAct);
+    btnBoon.classList.toggle("disabled", !canAct);
+    btnSwitchHero.classList.toggle("disabled", !canAct);
+    btnMagic.classList.toggle("disabled", !canMagic);
+    btnHeal.classList.toggle("disabled", !canHeal);
+    btnUltimate.classList.toggle("disabled", !canUlt);
+  }
+
+  // Click guard
+  function clickGuard(fn, can){
+    return () => {
+      if (!state || state.roundOver) return;
+      if (!can()) return;
+      buzz(10);
+      fn();
+      updateUI();
+    };
+  }
+
+  btnPhysical.onclick = clickGuard(doPhysical, () => !btnPhysical.classList.contains("disabled"));
+  btnMagic.onclick    = clickGuard(doMagic,    () => !btnMagic.classList.contains("disabled"));
+  btnHeal.onclick     = clickGuard(doHeal,     () => !btnHeal.classList.contains("disabled"));
+  btnBoon.onclick     = clickGuard(doBoon,     () => !btnBoon.classList.contains("disabled"));
+  btnUltimate.onclick = clickGuard(doUltimate, () => !btnUltimate.classList.contains("disabled"));
+
+  btnSwitchHero.onclick = () => {
+    if (!state || state.roundOver) return;
+    if (btnSwitchHero.classList.contains("disabled")) return;
+    buzz(12);
+    const nextIdx = (state.heroIdx + 1) % HEROES.length;
+    state = baseState(nextIdx);
+    addLogStart();
+    updateUI();
+  };
+
+  newRoundBtn.onclick = () => resetRound(true);
+  helpBtn.onclick = () => {
+    addLog("Help: Tap an action → watch runes → tap them back in order. Accuracy scales damage/heal and charges Ult.", "neutral");
+    addLog("Stances: 🛡️ Guard (physical weaker), 🌀 Ward (magic weaker), 🔥 Rage (enemy stronger), 🐍 Venom (DoT).", "neutral");
+  };
+
+  // Prevent accidental zoom on double-tap (mostly handled by viewport + touch-action)
+  document.addEventListener("gesturestart", (e) => e.preventDefault?.(), {passive:false});
+
+  // Init
+  resetRound(false);
+})();
+</script>
+</body>
+</html>
